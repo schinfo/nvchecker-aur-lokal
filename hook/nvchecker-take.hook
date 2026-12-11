@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = nvchecker: installierte Repo-Pakete als erledigt markieren
+When = PostTransaction
+Exec = /usr/local/bin/nvchecker-take-hook
+NeedsTargets

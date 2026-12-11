@@ -1,0 +1,430 @@
+# nvchecker-Konfiguration für das lokale AUR-Repo (65 Pakete)
+#
+# Prüfen:      nvchecker -c nvchecker.toml
+# Vergleichen: nvcmp -c nvchecker.toml
+# Übernehmen:  nvtake -c nvchecker.toml <paket>   (oder --all)
+#
+# Wichtig: Es sind über 40 GitHub-Abfragen. Ohne Token erlaubt GitHub nur
+# 60 Anfragen pro Stunde. Darum einen Token in keyfile.toml hinterlegen:
+#   [keys]
+#   github = "ghp_..."
+# (oder vor dem Aufruf: export GITHUB_TOKEN=ghp_...)
+
+[__config__]
+oldver = "old_ver.json"
+newver = "new_ver.json"
+keyfile = "keyfile.toml"
+
+# ===================================================================
+# GitHub – Releases (PKGBUILD lädt aus releases/download)
+# ===================================================================
+
+[appmanager-gui]
+source = "github"
+github = "BlassGO/AppManager-GUI"
+use_latest_release = true
+prefix = "v"
+
+[claude-desktop-extra]
+# Tags: v18.19841.1 (erstes Release) oder v18.19841.1-2 (Patch-Release 2).
+# Die Zahl hinter "-" entspricht der pkgrel in der PKGBUILD und bleibt erhalten.
+# Ohne Patch-Nummer wird "-1" ergänzt, passend zu pkgrel=1 (18.19841.1-1).
+source = "github"
+github = "patrickjaja/claude-desktop-extra"
+use_latest_release = true
+prefix = "v"
+from_pattern = '^([^-]+)$'
+to_pattern = '\1-1'
+
+[downgrade]
+source = "github"
+github = "archlinux-downgrade/downgrade"
+use_latest_release = true
+prefix = "v"
+
+[etcher-bin]
+source = "github"
+github = "balena-io/etcher"
+use_latest_release = true
+prefix = "v"
+
+[hw-monitor]
+source = "github"
+github = "husseinhareb/hw-monitor"
+use_latest_release = true
+prefix = "v"
+
+[md-viewer-bin]
+source = "github"
+github = "aydiler/md-viewer"
+use_latest_release = true
+prefix = "v"
+
+[whatsapp-linux-desktop]
+source = "github"
+github = "sayedulsayem/whatsapp-linux-desktop"
+use_latest_release = true
+prefix = "v"
+
+[zux-bin]
+source = "github"
+github = "hrzlgnm/zux"
+use_latest_release = true
+prefix = "v"
+
+# ===================================================================
+# GitHub – Tags mit "v" davor (z. B. v1.2.3)
+# ===================================================================
+
+[artcraft-launcher]
+source = "github"
+github = "storytold/craft-launcher"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[auto-cpufreq]
+source = "github"
+github = "AdnanHodzic/auto-cpufreq"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[backintime]
+source = "github"
+github = "bit-team/backintime"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[jitsi-meet-desktop]
+source = "github"
+github = "jitsi/jitsi-meet-electron"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[envycontrol]
+source = "github"
+github = "bayasdev/envycontrol"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[grub2-theme-archlinux]
+source = "github"
+github = "ochurlaud/grub2-themes-archlinux"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[iso-commander]
+source = "github"
+github = "siyia2/iso-commander"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[needrestart]
+source = "github"
+github = "liske/needrestart"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[photofilmstrip]
+source = "github"
+github = "PhotoFilmStrip/PFS"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[qt-sudo]
+source = "github"
+github = "aarnt/qt-sudo"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[sshpilot]
+# Hinweis: die mitgebaute libghostty-vt wird hier nicht überwacht
+source = "github"
+github = "mfat/sshpilot"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[translate-shell]
+# PKGBUILD baut einen Fork (schinfo), überwacht wird das Original
+source = "github"
+github = "soimort/translate-shell"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[universal-android-debloater]
+source = "github"
+github = "Universal-Debloater-Alliance/universal-android-debloater-next-generation"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[yay]
+source = "github"
+github = "Jguer/yay"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+# ===================================================================
+# GitHub – Tags ohne Präfix (z. B. 1.2.3)
+# ===================================================================
+
+[cinnamon-sounds]
+# Quelle ist das mint-artwork-Paket (nicht auf GitHub) -> Mint-Paketserver
+source = "regex"
+url = "http://packages.linuxmint.com/pool/main/m/mint-artwork/"
+regex = 'mint-artwork_([\d.]+)\.tar\.xz'
+
+[folder-color-switcher]
+# Neuere Versionen sind auf GitHub nicht getaggt -> Mint-Paketserver
+source = "regex"
+url = "http://packages.linuxmint.com/pool/main/f/folder-color-switcher/"
+regex = 'folder-color-switcher_([\d.]+)\.tar'
+
+[fotokilof]
+source = "github"
+github = "TeaM-TL/FotoKilof"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[hw-probe]
+source = "github"
+github = "linuxhw/hw-probe"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[mint-l-icons]
+# PKGBUILD lädt vom Mint-Paketserver -> dort nachschauen
+source = "regex"
+url = "http://packages.linuxmint.com/pool/main/m/mint-l-icons/"
+regex = 'mint-l-icons_([\d.]+)\.tar\.xz'
+
+[ipscan]
+source = "github"
+github = "angryip/ipscan"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[lenopow]
+source = "github"
+github = "schinfo/lenopow"
+use_max_tag = true
+# Nur dreiteilige Versionen (ignoriert den Tag "1.06")
+include_regex = '[0-9]+\.[0-9]+\.[0-9]+'
+
+[lightdm-settings]
+source = "github"
+github = "linuxmint/lightdm-settings"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[mint-themes]
+source = "github"
+github = "linuxmint/mint-themes"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[mint-y-icons]
+source = "github"
+github = "linuxmint/mint-y-icons"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[nemo-run-with-nvidia-prime-run]
+source = "github"
+github = "schinfo/nemo-run-with-nvidia-prime-run"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[neoarch]
+source = "github"
+github = "sanjayadanushka712/Neoarch"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[octopi]
+source = "github"
+github = "aarnt/octopi"
+use_max_tag = true
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+[pix]
+source = "github"
+github = "linuxmint/pix"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+[popup-translate]
+source = "github"
+github = "schinfo/popup-translate"
+use_max_tag = true
+include_regex = '[0-9.]+'
+
+# ===================================================================
+# GitHub – Git-Pakete (-git): neuester Commit, angezeigt als g<hash>
+# Passt zum Ende der pkgver, z. B. 0.1.10.r1.g9540f4b -> g9540f4b
+# ===================================================================
+
+[lenovolegionlinux-git]
+source = "git"
+git = "https://github.com/johnfanv2/LenovoLegionLinux.git"
+use_commit = true
+from_pattern = '^([0-9a-f]{7}).*'
+to_pattern = 'g\1'
+
+[lenovolegionlinux-dkms-git]
+source = "git"
+git = "https://github.com/johnfanv2/LenovoLegionLinux.git"
+use_commit = true
+from_pattern = '^([0-9a-f]{7}).*'
+to_pattern = 'g\1'
+
+# ===================================================================
+# Nicht GitHub: PyPI, crates.io, npm, Codeberg
+# ===================================================================
+
+[python-findsystemfontsfilename]
+source = "pypi"
+pypi = "findsystemfontsfilename"
+
+[python-libsass]
+source = "pypi"
+pypi = "libsass"
+
+[python-pyperclipimg]
+source = "pypi"
+pypi = "pyperclipimg"
+
+[python-ttkbootstrap]
+source = "pypi"
+pypi = "ttkbootstrap"
+
+[python-yattag]
+source = "pypi"
+pypi = "yattag"
+
+[diskwatch]
+source = "cratesio"
+cratesio = "diskwatch"
+
+[netwatch-tui]
+source = "cratesio"
+cratesio = "netwatch-tui"
+
+[syswatch]
+source = "cratesio"
+cratesio = "syswatch"
+
+[claude-code]
+source = "npm"
+npm = "@anthropic-ai/claude-code"
+
+[pkgbrowser]
+# Codeberg-API ist öfter kurz nicht erreichbar -> Tags direkt per git abfragen
+source = "git"
+git = "https://codeberg.org/kachelaqa/pkgbrowser.git"
+include_regex = 'v[0-9.]+'
+prefix = "v"
+
+# ===================================================================
+# Nicht GitHub: Download-Seiten der Hersteller (regex)
+# ===================================================================
+
+[chirp-next]
+# Archiv-Server blockt (403), Mailingliste kündigt nicht zuverlässig an
+# -> Version aus dem AUR. Dort mit Epoche ("1:20261127"), die abgeschnitten
+# wird -> 20261127 (passt zur eigenen PKGBUILD).
+source = "aur"
+strip_release = true
+from_pattern = '^\d+:(.*)'
+to_pattern = '\1'
+
+[devilspie2]
+source = "regex"
+url = "https://download.savannah.nongnu.org/releases/devilspie2/"
+regex = 'devilspie2_([\d.]+)-src\.tar\.gz'
+
+[google-earth-pro]
+source = "regex"
+url = "https://dl.google.com/linux/earth/deb/dists/stable/main/binary-amd64/Packages"
+regex = 'Version: ([\d.]+)-r0'
+
+[gpa]
+source = "regex"
+url = "https://www.gnupg.org/ftp/gcrypt/gpa/"
+regex = 'gpa-([\d.]+)\.tar\.bz2'
+
+# ===================================================================
+# Nicht GitHub: proprietäre Programme -> Version aus dem AUR
+# ===================================================================
+
+[4kslideshowmaker]
+source = "aur"
+strip_release = true
+
+[anydesk-bin]
+source = "aur"
+strip_release = true
+
+[audacity-bin]
+source = "aur"
+strip_release = true
+
+[littlesnitch]
+# Nicht im AUR -> Download-Seite des Herstellers
+source = "regex"
+url = "https://obdev.at/products/littlesnitch-linux/download.html"
+regex = 'littlesnitch-([\d.]+)-1-x86_64\.pkg\.tar\.zst'
+
+
+[networkminer]
+source = "aur"
+strip_release = true
+
+[synology-assistant]
+source = "aur"
+strip_release = true
+
+
+# ===================================================================
+# Kein Upstream mehr (eigene Builds / eingestellte Projekte)
+# Feste Version, damit sie in der Liste auftauchen, aber nie melden
+# ===================================================================
+
+[masterpdfeditor]
+# 4.3.89 ist die letzte kostenlose Version, das AUR hat die kostenpflichtige 5.x
+source = "manual"
+manual = "4.3.89"
+
+[ttf-ms-fonts]
+# Schriften seit 2002 unverändert, eigene pkgver 2.5 (AUR: 2.0)
+source = "manual"
+manual = "2.5"
+
+[imagination]
+source = "manual"
+manual = "3.6"
+
+[imagination-common]
+source = "manual"
+manual = "3.6"
+
+[jnetmap]
+source = "manual"
+manual = "0.5.6.741"
+
+[update-grub]
+source = "manual"
+manual = "1.0.0"

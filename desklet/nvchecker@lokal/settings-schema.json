@@ -1,0 +1,142 @@
+{
+    "head-general": {
+        "type": "header",
+        "description": "Repo"
+    },
+    "repo-dir": {
+        "type": "filechooser",
+        "select-dir": true,
+        "default": "",
+        "description": "Ordner des lokalen Repos (dort liegt die nvchecker.toml)"
+    },
+    "config-file": {
+        "type": "entry",
+        "default": "nvchecker.toml",
+        "description": "Name der Konfigurationsdatei"
+    },
+    "pkgbuild-packages": {
+        "type": "entry",
+        "default": "chirp-next",
+        "description": "Alte Version aus der PKGBUILD lesen für (Pakete mit Komma getrennt)"
+    },
+    "head-check": {
+        "type": "header",
+        "description": "Prüfung"
+    },
+    "interval-minutes": {
+        "type": "spinbutton",
+        "default": 360,
+        "min": 0,
+        "max": 10080,
+        "step": 5,
+        "units": "Minuten",
+        "description": "Automatisch prüfen alle (0 = nie)"
+    },
+    "check-on-start": {
+        "type": "checkbox",
+        "default": true,
+        "description": "Kurz nach dem Anmelden prüfen"
+    },
+    "head-view": {
+        "type": "header",
+        "description": "Anzeige"
+    },
+    "width": {
+        "type": "spinbutton",
+        "default": 320,
+        "min": 200,
+        "max": 900,
+        "step": 10,
+        "units": "Pixel",
+        "description": "Breite"
+    },
+    "font-size": {
+        "type": "spinbutton",
+        "default": 10,
+        "min": 7,
+        "max": 24,
+        "step": 1,
+        "units": "pt",
+        "description": "Schriftgröße"
+    },
+    "bg-opacity": {
+        "type": "scale",
+        "default": 0.9,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.05,
+        "description": "Deckkraft des Hintergrunds"
+    },
+    "max-rows": {
+        "type": "spinbutton",
+        "default": 10,
+        "min": 0,
+        "max": 60,
+        "step": 1,
+        "units": "Zeilen",
+        "description": "Höchstens anzeigen (0 = alle)"
+    },
+    "overflow-mode": {
+        "type": "combobox",
+        "default": "more",
+        "options": {
+            "„und X weitere“ anzeigen": "more",
+            "In der Liste scrollen": "scroll"
+        },
+        "description": "Wenn es mehr Updates gibt"
+    },
+    "head-colors": {
+        "type": "header",
+        "description": "Farben"
+    },
+    "color-bg": {
+        "type": "colorchooser",
+        "default": "rgb(42,42,42)",
+        "description": "Hintergrund"
+    },
+    "color-title": {
+        "type": "colorchooser",
+        "default": "rgb(238,238,238)",
+        "description": "Kopfzeile links (Titel, Anzahl)"
+    },
+    "color-status": {
+        "type": "colorchooser",
+        "default": "rgb(200,200,200)",
+        "description": "Kopfzeile rechts (Uhrzeit, Knopf)"
+    },
+    "color-accent": {
+        "type": "colorchooser",
+        "default": "rgb(230,160,20)",
+        "description": "Rahmen der Liste"
+    },
+    "color-grid": {
+        "type": "colorchooser",
+        "default": "rgb(85,85,85)",
+        "description": "Trennlinien"
+    },
+    "color-name": {
+        "type": "colorchooser",
+        "default": "rgb(238,238,238)",
+        "description": "Paketname"
+    },
+    "color-old": {
+        "type": "colorchooser",
+        "default": "rgb(170,170,170)",
+        "description": "Alte Version"
+    },
+    "color-new": {
+        "type": "colorchooser",
+        "default": "rgb(138,226,52)",
+        "description": "Neue Version"
+    },
+    "color-ok": {
+        "type": "colorchooser",
+        "default": "rgb(138,226,52)",
+        "description": "„Alles aktuell“"
+    },
+    "color-error": {
+        "type": "colorchooser",
+        "default": "rgb(239,108,108)",
+        "description": "Fehler"
+    }
+}

@@ -1,0 +1,55 @@
+#!/bin/bash
+# Pacman-Hook-Skript: markiert installierte/aktualisierte Repo-Pakete in nvchecker
+# als erledigt, indem die tatsächlich installierte Version als "oldver" eingetragen wird.
+# Paketnamen kommen von pacman über stdin (NeedsTargets).
+#
+# Einmaliger Abgleich aller Pakete von Hand:
+#   pacman -Qq | sudo /usr/local/bin/nvchecker-take-hook
+
+# ---- Anpassen -------------------------------------------------------
+REPO_DIR="/storage/AUR-Packages/AUR-lokal"      # Ordner mit der nvchecker.toml
+CONFIG="nvchecker.toml"
+# Pakete, bei denen die pkgrel zur Version gehört (Patch-Releases upstream)
+KEEP_PKGREL=(claude-desktop-extra)
+# ---------------------------------------------------------------------
+
+CFG="$REPO_DIR/$CONFIG"
+
+if [[ ! -f "$CFG" ]]; then
+    echo "nvchecker-take: $CFG nicht gefunden – bitte REPO_DIR in $0 anpassen." >&2
+    exit 0
+fi
+if ! command -v nvtake >/dev/null 2>&1; then
+    echo "nvchecker-take: nvtake nicht gefunden (Paket nvchecker installiert?)." >&2
+    exit 0
+fi
+
+# nvtake als Besitzer des Repo-Ordners ausführen, damit die Dateien ihm gehören
+REPO_USER="$(stat -c %U "$REPO_DIR")"
+
+args=()
+while read -r name; do
+    [[ -z "$name" ]] && continue
+    # nur Pakete, die in der nvchecker.toml einen eigenen Abschnitt haben
+    grep -Fqx "[$name]" "$CFG" || continue
+    # installierte Version holen, z. B. "1:7.3.7.1327-1"
+    ver="$(pacman -Q "$name" 2>/dev/null | awk '{print $2}')"
+    [[ -z "$ver" ]] && continue
+    ver="${ver#*:}"     # Epoche entfernen
+    if [[ " ${KEEP_PKGREL[*]} " != *" $name "* ]]; then
+        ver="${ver%-*}" # pkgrel entfernen
+    fi
+    # Git-Pakete (z. B. 0.1.10.r1.g9540f4b): nur den Commit vergleichen -> g9540f4b
+    if [[ "$name" == *-git && "$ver" =~ \.g([0-9a-f]{7}) ]]; then
+        ver="g${BASH_REMATCH[1]}"
+    fi
+    args+=("$name=$ver")
+done
+
+if (( ${#args[@]} > 0 )); then
+    echo "nvchecker-take: ${args[*]}"
+    runuser -u "$REPO_USER" -- nvtake -c "$CFG" "${args[@]}" \
+        || echo "nvchecker-take: nvtake ist fehlgeschlagen." >&2
+fi
+
+exit 0
