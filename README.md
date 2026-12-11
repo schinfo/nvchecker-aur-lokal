@@ -61,10 +61,7 @@ pacman -Qq | sudo /usr/local/bin/nvchecker-take-hook   # einmaliger Abgleich
 
 ## Besonderheiten
 
-- **chirp-next:** Der Download-Server blockt Programme (403), die Version kommt
-  aus dem AUR (Epoche „1:“ wird abgeschnitten). Das Desklet vergleicht sie mit
-  `pkgver` aus der eigenen PKGBUILD (Einstellung „Alte Version aus der PKGBUILD
-  lesen für“).
+- **chirp-next:** wird nicht überwacht (im Desklet auf der Ausnahmeliste).
 - **claude-desktop-extra:** Die Patch-Nummer im Tag (`v…-2`) entspricht der
   `pkgrel` und bleibt erhalten; Releases ohne Patch-Nummer bekommen `-1`.
 - **-git-Pakete:** Verglichen wird der Commit (`g<hash>`, 7 Zeichen).
