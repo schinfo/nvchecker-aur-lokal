@@ -10,11 +10,12 @@ const St = imports.gi.St;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
 
-const COLOR_KEYS = ["bg", "title", "status", "accent", "grid", "name", "old", "new", "ok", "error"];
+const COLOR_KEYS = ["bg", "title", "status", "accent", "grid", "name", "old", "new", "ok", "error", "untracked"];
 const COLOR_DEFAULTS = {
     bg: [42, 42, 42], title: [238, 238, 238], status: [200, 200, 200],
     accent: [230, 160, 20], grid: [85, 85, 85], name: [238, 238, 238],
-    old: [170, 170, 170], new: [138, 226, 52], ok: [138, 226, 52], error: [239, 108, 108]
+    old: [170, 170, 170], new: [138, 226, 52], ok: [138, 226, 52], error: [239, 108, 108],
+    untracked: [230, 160, 20]
 };
 
 function readText(path) {
@@ -83,6 +84,7 @@ NvcheckerDesklet.prototype = {
         this.settings.bind("repo-dir", "repoDir", () => this._onDirChanged());
         this.settings.bind("config-file", "configFile", () => this._onDirChanged());
         this.settings.bind("pkgbuild-packages", "pkgbuildPackages", () => this._refresh());
+        this.settings.bind("ignore-packages", "ignorePackages", () => this._refresh());
         this.settings.bind("interval-minutes", "intervalMinutes", () => this._schedule());
         this.settings.bind("check-on-start", "checkOnStart", null);
         this.settings.bind("width", "boxWidth", () => this._restyle());
@@ -153,6 +155,13 @@ NvcheckerDesklet.prototype = {
         this._box.add_actor(this._frame);
         this._box.add_actor(this._errors);
 
+        // Hinweis auf Paketordner, die nvchecker nicht überwacht
+        this._untracked = new St.Label({ text: "", reactive: true });
+        this._untracked.clutter_text.line_wrap = true;
+        this._untracked.hide();
+        this._untrackedTooltip = new Tooltips.Tooltip(this._untracked, "");
+        this._box.add_actor(this._untracked);
+
         this.setContent(this._box);
         this._applyStyle();
     },
@@ -176,6 +185,7 @@ NvcheckerDesklet.prototype = {
         this._refreshIcon.set_style("color: " + this._rgb("status") + ";");
         this._frame.set_style("border: 2px solid " + this._rgb("accent") + ";");
         this._errors.set_style("color: " + this._rgb("error") + "; padding-top: 6px; font-size: 0.9em;");
+        this._untracked.set_style("color: " + this._rgb("untracked") + "; padding-top: 6px; font-size: 0.9em;");
     },
 
     _restyle: function () {
@@ -272,6 +282,35 @@ NvcheckerDesklet.prototype = {
         return m ? m[1] : null;
     },
 
+    // Paketordner (mit PKGBUILD) im Repo, die keinen Abschnitt in der
+    // nvchecker.toml haben und nicht auf der Ausnahmeliste stehen
+    _untrackedPackages: function (dir) {
+        let cfg = readText(this._configPath()) || "";
+        let known = {};
+        let re = /^\s*\[([^\]]+)\]/gm;
+        let m;
+        while ((m = re.exec(cfg)) !== null) known[m[1].trim().replace(/^["']|["']$/g, "")] = true;
+        for (let n of String(this.ignorePackages || "").split(/[,\s]+/)) if (n) known[n] = true;
+
+        let result = [];
+        try {
+            let en = Gio.File.new_for_path(dir).enumerate_children(
+                "standard::name,standard::type", Gio.FileQueryInfoFlags.NONE, null);
+            let info;
+            while ((info = en.next_file(null)) !== null) {
+                if (info.get_file_type() !== Gio.FileType.DIRECTORY) continue;
+                let name = info.get_name();
+                if (name.indexOf(".") === 0 || known[name]) continue;
+                if (GLib.file_test(GLib.build_filenamev([dir, name, "PKGBUILD"]), GLib.FileTest.EXISTS))
+                    result.push(name);
+            }
+            en.close(null);
+        } catch (e) {
+            global.logError("nvchecker-Desklet: " + e);
+        }
+        return result.sort();
+    },
+
     // ---------- Anzeige aktualisieren ----------
 
     _onDirChanged: function () {
@@ -285,8 +324,16 @@ NvcheckerDesklet.prototype = {
         }
         this._monitors = [];
         if (!this._repoDir()) return;
+        // neue/gelöschte Paketordner im Repo sofort bemerken
+        try {
+            let dmon = Gio.File.new_for_path(this._repoDir()).monitor_directory(Gio.FileMonitorFlags.NONE, null);
+            let did = dmon.connect("changed", () => this._queueRefresh());
+            this._monitors.push({ monitor: dmon, id: did });
+        } catch (e) {
+            global.logError("nvchecker-Desklet: " + e);
+        }
         let paths = this._verPaths();
-        for (let p of [paths.oldver, paths.newver]) {
+        for (let p of [paths.oldver, paths.newver, this._configPath()]) {
             try {
                 let mon = Gio.File.new_for_path(p).monitor_file(Gio.FileMonitorFlags.NONE, null);
                 let id = mon.connect("changed", () => this._queueRefresh());
@@ -332,6 +379,7 @@ NvcheckerDesklet.prototype = {
         this._list.set_style("width: " + inner + "px;");
         this._useScroll(false);
         this._errors.hide();
+        this._untracked.hide();
         this._count.set_text("");
 
         let dir = this._repoDir();
@@ -398,6 +446,16 @@ NvcheckerDesklet.prototype = {
                 this._moreTooltip = new Tooltips.Tooltip(more,
                     rest.map((n) => n + "   " + (oldV[n] || "–") + " → " + newV[n]).join("\n"));
             }
+        }
+
+        let untracked = this._untrackedPackages(dir);
+        if (untracked.length > 0) {
+            let n = untracked.length;
+            let shown = untracked.slice(0, 5).join(", ") + (n > 5 ? ", …" : "");
+            this._untracked.set_text("⚠ " + (n === 1 ? "1 Paket" : n + " Pakete") +
+                " nicht überwacht: " + shown);
+            this._untrackedTooltip.set_text("In nvchecker.toml eintragen:\n" + untracked.join("\n"));
+            this._untracked.show();
         }
 
         if (this._errorNames.length > 0) {

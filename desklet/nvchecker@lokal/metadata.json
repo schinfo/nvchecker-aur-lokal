@@ -2,7 +2,7 @@
     "uuid": "nvchecker@lokal",
     "name": "AUR-Updates (nvchecker)",
     "description": "Zeigt neue Versionen der Pakete im lokalen AUR-Repo an, ermittelt mit nvchecker.",
-    "version": "1.7",
+    "version": "1.8",
     "max-instances": 1,
     "prevent-decorations": true
 }

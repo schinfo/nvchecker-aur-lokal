@@ -19,6 +19,11 @@
         "default": "chirp-next",
         "description": "Alte Version aus der PKGBUILD lesen für (Pakete mit Komma getrennt)"
     },
+    "ignore-packages": {
+        "type": "entry",
+        "default": "synology-drive",
+        "description": "Nicht als „nicht überwacht“ melden (Pakete mit Komma getrennt)"
+    },
     "head-check": {
         "type": "header",
         "description": "Prüfung"
@@ -138,5 +143,10 @@
         "type": "colorchooser",
         "default": "rgb(239,108,108)",
         "description": "Fehler"
+    },
+    "color-untracked": {
+        "type": "colorchooser",
+        "default": "rgb(230,160,20)",
+        "description": "Hinweis „nicht überwacht“"
     }
 }
